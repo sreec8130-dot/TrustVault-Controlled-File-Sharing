@@ -1,4 +1,4 @@
-# Multi-stage production Dockerfile for CipherNest (Single-Origin API + SPA)
+# Multi-stage production Dockerfile for TrustVault: Controlled File Sharing (Single-Origin API + SPA)
 FROM node:22-alpine AS base
 WORKDIR /app
 

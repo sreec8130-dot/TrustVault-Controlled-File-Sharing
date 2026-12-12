@@ -6,7 +6,7 @@ const env = getEnv();
 const app = createApp();
 
 const server = app.listen(env.PORT, () => {
-  console.log(`CipherNest API listening on port ${env.PORT} (${env.NODE_ENV})`);
+  console.log(`TrustVault: Controlled File Sharing API listening on port ${env.PORT} (${env.NODE_ENV})`);
 });
 
 async function shutdown(signal: string) {

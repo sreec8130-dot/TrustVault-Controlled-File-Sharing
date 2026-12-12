@@ -1,35 +1,35 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: ciphernest-postgres
+    container_name: trustvault-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ciphernest
-      POSTGRES_PASSWORD: ciphernest_dev_password
-      POSTGRES_DB: ciphernest
+      POSTGRES_USER: trustvault
+      POSTGRES_PASSWORD: trustvault_dev_password
+      POSTGRES_DB: trustvault
     ports:
       - "5432:5432"
     volumes:
-      - ciphernest_pgdata:/var/lib/postgresql/data
+      - trustvault_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ciphernest -d ciphernest"]
+      test: ["CMD-SHELL", "pg_isready -U trustvault -d trustvault"]
       interval: 5s
       timeout: 5s
       retries: 5
 
   minio:
     image: minio/minio:RELEASE.2025-02-18T16-25-55Z
-    container_name: ciphernest-minio
+    container_name: trustvault-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ciphernest_minio
-      MINIO_ROOT_PASSWORD: ciphernest_minio_secret
+      MINIO_ROOT_USER: trustvault_minio
+      MINIO_ROOT_PASSWORD: trustvault_minio_secret
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
-      - ciphernest_miniodata:/data
+      - trustvault_miniodata:/data
 
   minio-init:
     image: minio/mc:RELEASE.2025-02-15T10-36-16Z
@@ -38,12 +38,12 @@ services:
     entrypoint: >
       /bin/sh -c "
       sleep 3;
-      mc alias set local http://minio:9000 ciphernest_minio ciphernest_minio_secret;
-      mc mb --ignore-existing local/ciphernest-private-docs;
-      mc anonymous set none local/ciphernest-private-docs;
+      mc alias set local http://minio:9000 trustvault_minio trustvault_minio_secret;
+      mc mb --ignore-existing local/trustvault-private-docs;
+      mc anonymous set none local/trustvault-private-docs;
       exit 0;
       "
 
 volumes:
-  ciphernest_pgdata:
-  ciphernest_miniodata:
+  trustvault_pgdata:
+  trustvault_miniodata:

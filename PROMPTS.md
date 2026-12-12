@@ -1,13 +1,13 @@
 # AI Engineering & Security Review Log (`PROMPTS.md`)
 
-This log documents how AI assistance was used across Phases 1–9 of **CipherNest**, including prompts, generated design proposals, issues discovered during testing/auditing, and explicit manual/architectural decisions.
+This log documents how AI assistance was used across Phases 1–9 of **TrustVault: Controlled File Sharing**, including prompts, generated design proposals, issues discovered during testing/auditing, and explicit manual/architectural decisions.
 
 ---
 
 ## 1. Prompts Used
 
 1. **Initial Architecture & Phase 1 Prompt:**
-   Full CipherNest specification requesting workspace inspection, architecture/database/security design, and phased implementation starting with Phase 1 (project setup, Prisma schema, PostgreSQL migrations).
+   Full TrustVault specification requesting workspace inspection, architecture/database/security design, and phased implementation starting with Phase 1 (project setup, Prisma schema, PostgreSQL migrations).
 2. **Phase Gate Approvals (`yes`):**
    Sequential approvals after verifying each phase's files, typechecks, builds, and tests across Phases 2 through 9:
    - Phase 2: Authentication & Session Management

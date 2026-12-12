@@ -1,8 +1,8 @@
 {
-  "name": "ciphernest",
+  "name": "trustvault-controlled-file-sharing",
   "version": "1.0.0",
   "private": true,
-  "description": "CipherNest – A Secure Document Sharing Platform with Real-Time Access Revocation and Tamper-Evident Audit Logging",
+  "description": "TrustVault: Controlled File Sharing – A Secure Document Sharing Platform with Real-Time Access Revocation and Tamper-Evident Audit Logging",
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "dev:backend": "npm --prefix backend run dev",

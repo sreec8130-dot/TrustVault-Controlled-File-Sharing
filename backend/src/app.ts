@@ -74,7 +74,7 @@ export function createApp(options?: AppOptions) {
 
     const statusCode = dbStatus === "up" ? 200 : 503;
     res.status(statusCode).json({
-      service: "ciphernest-api",
+      service: "trustvault-api",
       status: dbStatus === "up" ? "ok" : "degraded",
       database: dbStatus,
       timestamp: new Date().toISOString(),

@@ -1,8 +1,8 @@
-# CipherNest Threat Model & Security Controls (`THREATS.md`)
+# TrustVault: Controlled File Sharing Threat Model & Security Controls (`THREATS.md`)
 
 ## 1. Overview & Assets
 
-**CipherNest** protects confidential documents exchanged between authenticated users with immediate server-enforced revocation and tamper-evident audit logging.
+**TrustVault: Controlled File Sharing** protects confidential documents exchanged between authenticated users with immediate server-enforced revocation and tamper-evident audit logging.
 
 ### Primary Protected Assets
 1. **Document Payloads:** Confidential files stored in private Supabase Storage (`SUPABASE_BUCKET`, default `ciphernest-private`) under server-generated keys (`Document.objectKey`).

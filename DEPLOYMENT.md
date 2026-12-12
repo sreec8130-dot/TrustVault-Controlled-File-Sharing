@@ -1,6 +1,6 @@
-# CipherNest Production Deployment Guide
+# TrustVault: Controlled File Sharing Production Deployment Guide
 
-This guide describes how to deploy **CipherNest** with hosted PostgreSQL, private S3-compatible object storage, HTTPS, secure cookies, and hardened database permissions.
+This guide describes how to deploy **TrustVault: Controlled File Sharing** with hosted PostgreSQL, private S3-compatible object storage, HTTPS, secure cookies, and hardened database permissions.
 
 ---
 
@@ -21,11 +21,11 @@ Configure these secrets in your hosting provider's secret manager (never commit 
 ```env
 NODE_ENV=production
 PORT=4000
-FRONTEND_ORIGIN=https://ciphernest.yourdomain.com
+FRONTEND_ORIGIN=https://trustvault.yourdomain.com
 TRUST_PROXY=true
 SERVE_FRONTEND=true
 
-DATABASE_URL=postgresql://ciphernest_app:<STRONG_PASSWORD>@<DB_HOST>:5432/ciphernest?schema=public&sslmode=require
+DATABASE_URL=postgresql://trustvault_app:<STRONG_PASSWORD>@<DB_HOST>:5432/trustvault?schema=public&sslmode=require
 
 SESSION_SECRET=<64_CHAR_RANDOM_HEX>
 SESSION_TTL_HOURS=12
@@ -54,7 +54,7 @@ npm run prisma:generate
 npm run prisma:migrate:deploy
 ```
 
-Then apply least-privilege role separation using [harden_app_role.sql](file:///d:/snovasys%20proj/backend/prisma/sql/harden_app_role.sql) so the runtime `DATABASE_URL` connects as `ciphernest_app` (non-superuser, non-owner, `SELECT`/`INSERT`-only on `"AuditLog"`):
+Then apply least-privilege role separation using [harden_app_role.sql](file:///d:/snovasys%20proj/backend/prisma/sql/harden_app_role.sql) so the runtime `DATABASE_URL` connects as `trustvault_app` (non-superuser, non-owner, `SELECT`/`INSERT`-only on `"AuditLog"`):
 ```bash
 psql "$MIGRATION_DATABASE_URL" -f backend/prisma/sql/harden_app_role.sql
 ```
@@ -74,12 +74,12 @@ npm start
 
 ### Single-Origin Container Deployment
 ```bash
-docker build -t ciphernest:prod .
+docker build -t trustvault:prod .
 docker run -d \
-  --name ciphernest \
+  --name trustvault \
   --env-file .env.production \
   -p 4000:4000 \
-  ciphernest:prod
+  trustvault:prod
 ```
 
 ---
