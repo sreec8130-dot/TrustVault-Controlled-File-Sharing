@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SharePermission {
+  VIEW
+  DOWNLOAD
+}
+
+enum AuditAction {
+  LOGIN
+  UPLOAD
+  SHARE
+  REVOKE
+  VIEW
+  DOWNLOAD
+  DELETE
+  SHARE_EXPIRATION_SET
+  SHARE_EXPIRATION_UPDATED
+  ACCESS_DENIED_EXPIRED
+  INTEGRITY_CHECK_FAILED
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(USER)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  sessions       Session[]
+  ownedDocuments Document[] @relation("DocumentOwner")
+  grantedShares  Share[]    @relation("ShareOwner")
+  receivedShares Share[]    @relation("ShareRecipient")
+  auditLogs      AuditLog[] @relation("AuditActor")
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.Uuid
+  tokenHash  String   @unique
+  userId     String   @db.Uuid
+  csrfSecret String
+  ipAddress  String?
+  userAgent  String?
+  expiresAt  DateTime @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Document {
+  id               String    @id @default(uuid()) @db.Uuid
+  ownerId          String    @db.Uuid
+  originalFilename String
+  mimeType         String
+  sizeBytes        Int
+  objectKey        String    @unique
+  sha256Checksum   String
+  deletedAt        DateTime? @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
+
+  owner     User       @relation("DocumentOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  shares    Share[]
+  auditLogs AuditLog[]
+
+  @@index([ownerId, deletedAt])
+  @@index([createdAt])
+}
+
+model Share {
+  id          String          @id @default(uuid()) @db.Uuid
+  documentId  String          @db.Uuid
+  ownerId     String          @db.Uuid
+  recipientId String          @db.Uuid
+  permission  SharePermission
+  isActive    Boolean         @default(true)
+  expiresAt   DateTime?       @db.Timestamptz(6)
+  revokedAt   DateTime?       @db.Timestamptz(6)
+  createdAt   DateTime        @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime        @updatedAt @db.Timestamptz(6)
+
+  document  Document @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  owner     User     @relation("ShareOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  recipient User     @relation("ShareRecipient", fields: [recipientId], references: [id], onDelete: Restrict)
+
+  @@index([documentId, isActive])
+  @@index([recipientId, isActive])
+  @@index([ownerId])
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id           String      @id @default(uuid()) @db.Uuid
+  sequence     BigInt      @unique @default(autoincrement())
+  actorId      String      @db.Uuid
+  action       AuditAction
+  documentId   String?     @db.Uuid
+  metadata     Json?
+  ipAddress    String?
+  previousHash String
+  currentHash  String      @unique
+  createdAt    DateTime    @default(now()) @db.Timestamptz(6)
+
+  actor    User      @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+  document Document? @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@index([actorId, createdAt])
+  @@index([documentId, createdAt])
+  @@index([action, createdAt])
+  @@index([createdAt])
+}

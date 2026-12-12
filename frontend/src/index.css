@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian-950: #080d0c;
+  --color-obsidian-900: #0e1715;
+  --color-obsidian-800: #152420;
+  --color-obsidian-700: #1e352f;
+  --color-emerald-accent: #34d399;
+  --color-teal-accent: #14b8a6;
+}
+
+@keyframes cnFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cnGlowPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.07) translate3d(12px, -10px, 0);
+  }
+}
+
+@keyframes cnScanLine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.animate-cn-fade-up {
+  opacity: 0;
+  animation: cnFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-cn-glow {
+  animation: cnGlowPulse 9s ease-in-out infinite;
+}
+
+.animate-cn-scan {
+  animation: cnScanLine 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cn-fade-up,
+  .animate-cn-glow,
+  .animate-cn-scan {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
