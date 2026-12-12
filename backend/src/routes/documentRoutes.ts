@@ -3,7 +3,10 @@ import multer from "multer";
 import { z } from "zod";
 import { getEnv } from "../config/env.js";
 import { requireAuth } from "../middleware/authMiddleware.js";
-import { requireCsrf } from "../middleware/csrfMiddleware.js";
+import {
+  getCspFrameAncestors,
+  requireCsrf,
+} from "../middleware/csrfMiddleware.js";
 import { AppError } from "../services/authService.js";
 import { listAuditLogs } from "../services/auditService.js";
 import { authorizeDocumentAccess } from "../services/authorizationService.js";
@@ -226,7 +229,7 @@ export function createDocumentRouter() {
         res.setHeader("Pragma", "no-cache");
         res.setHeader(
           "Content-Security-Policy",
-          "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'"
+          `default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; object-src 'self'; frame-ancestors ${getCspFrameAncestors().join(" ")}`
         );
 
         docStream.stream.on("error", (streamErr) => {

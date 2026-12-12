@@ -16,7 +16,7 @@ import {
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
 import { ShareDocumentModal } from "../components/ShareDocumentModal";
-import { ApiError, apiRequest } from "../lib/api";
+import { ApiError, apiRequest, apiUrl } from "../lib/api";
 
 interface OwnedDocumentItem {
   id: string;
@@ -247,7 +247,7 @@ export function MyDocumentsPage() {
                             View
                           </Link>
                           <a
-                            href={`/api/documents/${encodeURIComponent(doc.id)}/download`}
+                            href={apiUrl(`/documents/${encodeURIComponent(doc.id)}/download`)}
                             className="inline-flex items-center gap-1 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs text-slate-200 hover:border-emerald-400"
                             title="Download"
                           >

@@ -3,10 +3,11 @@ import express from "express";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../app.js";
-import { resetEnvCacheForTests } from "../config/env.js";
+import { parseEnv, resetEnvCacheForTests } from "../config/env.js";
 import { disconnectPrisma, getPrisma } from "../db/prisma.js";
 import { requireRole } from "../middleware/authMiddleware.js";
-import { requireCsrf } from "../middleware/csrfMiddleware.js";
+import { isAllowedOrigin, requireCsrf } from "../middleware/csrfMiddleware.js";
+import { getSessionCookieOptions } from "../services/sessionService.js";
 import {
   generateOpaqueToken,
   hashPassword,
@@ -145,6 +146,60 @@ describe("Phase 2: Authentication, Sessions, CSRF & Rate Limiting", () => {
       });
     expect(res.status).toBe(403);
     expect(res.body.error).toMatch(/Origin/i);
+  });
+
+  it("supports normalized comma-separated CORS origins, Vercel+Render production origins, and SameSite=None in split prod", async () => {
+    const parsed = parseEnv({
+      ...VALID_TEST_ENV,
+      NODE_ENV: "production",
+      COOKIE_SECURE: "true",
+      FRONTEND_ORIGIN: "https://trust-vault-controlled-file-sharing.vercel.app/",
+      CORS_ORIGINS: "http://localhost:5173/, https://trustvault-controlled-file-sharing.onrender.com/",
+    });
+    expect(parsed.FRONTEND_ORIGIN).toBe(
+      "https://trust-vault-controlled-file-sharing.vercel.app/"
+    );
+
+    const prevNodeEnv = process.env.NODE_ENV;
+    const prevCookieSecure = process.env.COOKIE_SECURE;
+    const prevFrontend = process.env.FRONTEND_ORIGIN;
+    try {
+      process.env.NODE_ENV = "production";
+      process.env.COOKIE_SECURE = "true";
+      process.env.FRONTEND_ORIGIN =
+        "https://trust-vault-controlled-file-sharing.vercel.app/";
+      resetEnvCacheForTests();
+
+      expect(
+        isAllowedOrigin("https://trust-vault-controlled-file-sharing.vercel.app")
+      ).toBe(true);
+      expect(
+        isAllowedOrigin("https://trust-vault-controlled-file-sharing-git-main.vercel.app")
+      ).toBe(true);
+      expect(isAllowedOrigin("https://evil.vercel.app")).toBe(false);
+
+      const prodCookieOpts = getSessionCookieOptions();
+      expect(prodCookieOpts.secure).toBe(true);
+      expect(prodCookieOpts.httpOnly).toBe(true);
+      expect(prodCookieOpts.sameSite).toBe("none");
+
+      const app = createApp();
+      const preflight = await request(app)
+        .options("/api/auth/login")
+        .set("Origin", "https://trust-vault-controlled-file-sharing.vercel.app")
+        .set("Access-Control-Request-Method", "POST")
+        .set("Access-Control-Request-Headers", "Content-Type, X-CSRF-Token");
+      expect(preflight.status).toBe(204);
+      expect(preflight.headers["access-control-allow-origin"]).toBe(
+        "https://trust-vault-controlled-file-sharing.vercel.app"
+      );
+      expect(preflight.headers["access-control-allow-credentials"]).toBe("true");
+    } finally {
+      process.env.NODE_ENV = prevNodeEnv;
+      process.env.COOKIE_SECURE = prevCookieSecure;
+      process.env.FRONTEND_ORIGIN = prevFrontend;
+      resetEnvCacheForTests();
+    }
   });
 
   it("enforces login rate limiting and returns HTTP 429 after threshold", async () => {

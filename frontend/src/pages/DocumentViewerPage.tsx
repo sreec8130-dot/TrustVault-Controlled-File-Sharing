@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ApiError, apiRequest } from "../lib/api";
+import { ApiError, apiRequest, apiUrl } from "../lib/api";
 
 interface DocumentMetadata {
   id: string;
@@ -59,7 +59,7 @@ export function DocumentViewerPage() {
             res.document.mimeType === "application/json")
         ) {
           const viewRes = await fetch(
-            `/api/documents/${encodeURIComponent(id)}/view`,
+            apiUrl(`/documents/${encodeURIComponent(id)}/view`),
             {
               credentials: "include",
               cache: "no-store",
@@ -141,8 +141,8 @@ export function DocumentViewerPage() {
     );
   }
 
-  const viewUrl = `/api/documents/${encodeURIComponent(doc.id)}/view`;
-  const downloadUrl = `/api/documents/${encodeURIComponent(doc.id)}/download`;
+  const viewUrl = apiUrl(`/documents/${encodeURIComponent(doc.id)}/view`);
+  const downloadUrl = apiUrl(`/documents/${encodeURIComponent(doc.id)}/download`);
   const isImage = doc.mimeType.startsWith("image/");
   const isPdf = doc.mimeType === "application/pdf";
   const isText =

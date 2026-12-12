@@ -27,12 +27,23 @@ export interface SessionCreationResult {
   session: AuthenticatedSession;
 }
 
+export function resolveSessionCookieSameSite(): "strict" | "lax" | "none" {
+  const env = getEnv();
+  if (env.COOKIE_SAME_SITE) {
+    return env.COOKIE_SAME_SITE;
+  }
+  if (env.NODE_ENV === "production" && env.COOKIE_SECURE && !env.SERVE_FRONTEND) {
+    return "none";
+  }
+  return "strict";
+}
+
 export function getSessionCookieOptions(): CookieOptions {
   const env = getEnv();
   return {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: "strict",
+    sameSite: resolveSessionCookieSameSite(),
     path: "/",
     maxAge: env.SESSION_TTL_HOURS * 60 * 60 * 1000,
   };
@@ -43,7 +54,7 @@ export function getClearSessionCookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: "strict",
+    sameSite: resolveSessionCookieSameSite(),
     path: "/",
   };
 }

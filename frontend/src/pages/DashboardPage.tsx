@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
-import { ApiError, apiRequest } from "../lib/api";
+import { ApiError, apiRequest, apiUrl } from "../lib/api";
 
 interface OwnedDoc {
   id: string;
@@ -251,7 +251,7 @@ export function DashboardPage() {
                     </Link>
                     {item.canDownload && (
                       <a
-                        href={`/api/documents/${encodeURIComponent(item.documentId)}/download`}
+                        href={apiUrl(`/documents/${encodeURIComponent(item.documentId)}/download`)}
                         className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-xs text-emerald-300 hover:bg-emerald-500/20"
                       >
                         <Download className="h-3.5 w-3.5" />

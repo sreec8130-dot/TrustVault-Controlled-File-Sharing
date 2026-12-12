@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Clock, Download, Eye, Search, Share2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { AppShell } from "../components/AppShell";
-import { ApiError, apiRequest } from "../lib/api";
+import { ApiError, apiRequest, apiUrl } from "../lib/api";
 
 interface SharedItem {
   shareId: string;
@@ -205,7 +205,7 @@ export function SharedWithMePage() {
                               </Link>
                               {item.canDownload && (
                                 <a
-                                  href={`/api/documents/${encodeURIComponent(item.documentId)}/download`}
+                                  href={apiUrl(`/documents/${encodeURIComponent(item.documentId)}/download`)}
                                   className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25"
                                 >
                                   <Download className="h-3.5 w-3.5" />

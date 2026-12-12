@@ -36,6 +36,17 @@ export function getCsrfToken(): string | null {
   return inMemoryCsrfToken;
 }
 
+const rawApiBaseUrl =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.trim() ?? "";
+const normalizedApiBaseUrl = rawApiBaseUrl
+  .replace(/\/+$/, "")
+  .replace(/\/api$/i, "");
+
+export function apiUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return `${normalizedApiBaseUrl}/api${normalizedPath}`;
+}
+
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
@@ -53,7 +64,7 @@ export async function apiRequest<T>(
     }
   }
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(apiUrl(path), {
     ...init,
     method,
     headers,

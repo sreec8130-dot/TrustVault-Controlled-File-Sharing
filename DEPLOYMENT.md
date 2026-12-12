@@ -21,9 +21,10 @@ Configure these secrets in your hosting provider's secret manager (never commit 
 ```env
 NODE_ENV=production
 PORT=4000
-FRONTEND_ORIGIN=https://trustvault.yourdomain.com
+FRONTEND_ORIGIN=https://trust-vault-controlled-file-sharing.vercel.app
+CORS_ORIGINS=https://trustvault-controlled-file-sharing.onrender.com,http://localhost:5173
 TRUST_PROXY=true
-SERVE_FRONTEND=true
+SERVE_FRONTEND=false
 
 DATABASE_URL=postgresql://trustvault_app:<STRONG_PASSWORD>@<DB_HOST>:5432/trustvault?schema=public&sslmode=require
 

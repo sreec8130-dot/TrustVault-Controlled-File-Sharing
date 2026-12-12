@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -28,23 +29,32 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // Prevents stale initial /auth/me responses (e.g., during cold starts) from overwriting newer login/register/logout state.
+  const authEpochRef = useRef(0);
 
   const applyAuthResponse = useCallback((res: AuthResponse) => {
+    authEpochRef.current += 1;
     setCsrfToken(res.csrfToken);
     setUser(res.user);
   }, []);
 
   const refreshSession = useCallback(async () => {
+    const requestEpoch = authEpochRef.current;
     try {
       const res = await apiRequest<AuthResponse>("/auth/me");
-      applyAuthResponse(res);
+      if (requestEpoch === authEpochRef.current) {
+        setCsrfToken(res.csrfToken);
+        setUser(res.user);
+      }
     } catch {
-      setCsrfToken(null);
-      setUser(null);
+      if (requestEpoch === authEpochRef.current) {
+        setCsrfToken(null);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
-  }, [applyAuthResponse]);
+  }, []);
 
   useEffect(() => {
     void refreshSession();
@@ -57,6 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ email, password }),
       });
       applyAuthResponse(res);
+      setLoading(false);
       return res.user;
     },
     [applyAuthResponse]
@@ -69,12 +80,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ name, email, password }),
       });
       applyAuthResponse(res);
+      setLoading(false);
       return res.user;
     },
     [applyAuthResponse]
   );
 
   const logout = useCallback(async () => {
+    authEpochRef.current += 1;
     try {
       await apiRequest<{ ok: boolean }>("/auth/logout", {
         method: "POST",
@@ -82,6 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       setCsrfToken(null);
       setUser(null);
+      setLoading(false);
     }
   }, []);
 

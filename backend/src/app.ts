@@ -6,7 +6,10 @@ import express, { type NextFunction, type Request, type Response } from "express
 import helmet from "helmet";
 import { getEnv } from "./config/env.js";
 import { getPrisma } from "./db/prisma.js";
-import { isAllowedOrigin } from "./middleware/csrfMiddleware.js";
+import {
+  getCspFrameAncestors,
+  isAllowedOrigin,
+} from "./middleware/csrfMiddleware.js";
 import { createAdminRouter } from "./routes/adminRoutes.js";
 import { createAuditRouter } from "./routes/auditRoutes.js";
 import { createAuthRouter } from "./routes/authRoutes.js";
@@ -22,14 +25,18 @@ export function createApp(options?: AppOptions) {
   const env = getEnv();
   const app = express();
 
-  if (env.TRUST_PROXY) {
+  if (env.TRUST_PROXY || env.NODE_ENV === "production") {
     app.set("trust proxy", 1);
   }
 
   app.disable("x-powered-by");
 
+  const frameAncestors = getCspFrameAncestors();
+
   app.use(
     helmet({
+      crossOriginResourcePolicy: { policy: "cross-origin" },
+      xFrameOptions: false,
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
@@ -38,27 +45,29 @@ export function createApp(options?: AppOptions) {
           imgSrc: ["'self'", "data:", "blob:"],
           frameSrc: ["'self'"],
           objectSrc: ["'none'"],
-          frameAncestors: ["'self'"],
+          frameAncestors,
         },
       },
       referrerPolicy: { policy: "no-referrer" },
     })
   );
 
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || isAllowedOrigin(origin)) {
-          callback(null, true);
-        } else {
-          callback(null, false);
-        }
-      },
-      credentials: true,
-      methods: ["GET", "POST", "PATCH", "DELETE"],
-      allowedHeaders: ["Content-Type", "X-CSRF-Token"],
-    })
-  );
+  const corsMiddleware = cors({
+    origin: (origin, callback) => {
+      if (!origin || isAllowedOrigin(origin)) {
+        callback(null, true);
+      } else {
+        callback(null, false);
+      }
+    },
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "X-CSRF-Token", "Authorization"],
+    exposedHeaders: ["Content-Disposition"],
+  });
+
+  app.use(corsMiddleware);
+  app.options("*", corsMiddleware);
 
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
